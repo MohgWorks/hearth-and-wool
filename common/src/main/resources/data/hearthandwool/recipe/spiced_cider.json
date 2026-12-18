@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "warm_drinks",
+  "ingredients": [
+    "hearthandwool:mug_of_hot_water",
+    "minecraft:apple",
+    "minecraft:sweet_berries"
+  ],
+  "result": {
+    "id": "hearthandwool:spiced_cider"
+  }
+}

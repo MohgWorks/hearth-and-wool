@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "X": "#minecraft:wool",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "S S",
+    "XXX"
+  ],
+  "result": {
+    "id": "hearthandwool:wool_scarf"
+  }
+}

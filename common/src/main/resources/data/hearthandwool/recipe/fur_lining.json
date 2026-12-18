@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "fur_lining",
+  "ingredients": [
+    "minecraft:rabbit_hide",
+    "minecraft:rabbit_hide",
+    "#minecraft:wool"
+  ],
+  "result": {
+    "id": "hearthandwool:fur_lining"
+  }
+}

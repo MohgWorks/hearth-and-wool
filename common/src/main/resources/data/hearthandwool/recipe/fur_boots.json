@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "#minecraft:wool",
+    "R": "minecraft:rabbit_hide",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "W W",
+    "R R",
+    "L L"
+  ],
+  "result": {
+    "id": "hearthandwool:fur_boots"
+  }
+}

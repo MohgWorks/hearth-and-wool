@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "hearthandwool:item/knit_beanie",
+    "layer1": "hearthandwool:item/knit_beanie_overlay"
+  }
+}

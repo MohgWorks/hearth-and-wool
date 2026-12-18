@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "hearthandwool:item/wool_trousers",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -2339768
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_wool_clothing",
+  "result": {
+    "id": "hearthandwool:knit_beanie"
+  },
+  "target": "hearthandwool:knit_beanie"
+}

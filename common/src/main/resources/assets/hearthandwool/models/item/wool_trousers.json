@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "hearthandwool:item/wool_trousers",
+    "layer1": "hearthandwool:item/wool_trousers_overlay"
+  }
+}
