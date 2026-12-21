@@ -5,22 +5,18 @@
       "trigger": "minecraft:tick",
       "conditions": {
         "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:equipment": {
-              "head": {
-                "items": "hearthandwool:knit_beanie"
-              },
-              "chest": {
-                "items": "hearthandwool:wool_sweater"
-              },
-              "legs": {
-                "items": "hearthandwool:wool_trousers"
-              },
-              "feet": {
-                "items": "hearthandwool:fur_boots"
-              }
+          "equipment": {
+            "head": {
+              "items": "hearthandwool:knit_beanie"
+            },
+            "chest": {
+              "items": "hearthandwool:wool_sweater"
+            },
+            "legs": {
+              "items": "hearthandwool:wool_trousers"
+            },
+            "feet": {
+              "items": "hearthandwool:fur_boots"
             }
           }
         }

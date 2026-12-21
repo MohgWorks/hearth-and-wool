@@ -2,8 +2,9 @@ package com.mohgworks.hearthandwool.mixin;
 
 import com.mohgworks.hearthandwool.CozyBonus;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,10 +18,10 @@ public abstract class FoodDataMixin {
     @Shadow private int tickTimer;
 
     @Inject(method = "tick", at = @At("HEAD"))
-    private void hearthandwool$cozyRegen(ServerPlayer player, CallbackInfo ci) {
-        if (this.foodLevel >= 18 && player.canHealNaturally()
-                && player.level().getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION)
-                && CozyBonus.isCozy(player)) {
+    private void hearthandwool$cozyRegen(Player player, CallbackInfo ci) {
+        if (player instanceof ServerPlayer serverPlayer && this.foodLevel >= 18 && player.isHurt()
+                && player.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION)
+                && CozyBonus.isCozy(serverPlayer)) {
             this.tickTimer++;
         }
     }

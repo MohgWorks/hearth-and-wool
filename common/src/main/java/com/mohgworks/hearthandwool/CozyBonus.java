@@ -6,8 +6,6 @@ import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,8 +30,8 @@ public final class CozyBonus {
 
     public static int woolPieces(ServerPlayer player) {
         int pieces = 0;
-        for (EquipmentSlot slot : EquipmentSlotGroup.ARMOR) {
-            if (player.getItemBySlot(slot).is(ModItems.COZY_CLOTHING)) pieces++;
+        for (net.minecraft.world.item.ItemStack stack : player.getArmorSlots()) {
+            if (stack.is(ModItems.COZY_CLOTHING)) pieces++;
         }
         return pieces;
     }
@@ -44,7 +42,7 @@ public final class CozyBonus {
         BlockPos center = player.blockPosition();
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-RADIUS, -RADIUS, -RADIUS), center.offset(RADIUS, RADIUS, RADIUS))) {
             BlockState state = level.getBlockState(pos);
-            if (state.is(BlockTags.CAMPFIRES) && state.getValueOrElse(CampfireBlock.LIT, false)) {
+            if (state.is(BlockTags.CAMPFIRES) && state.hasProperty(CampfireBlock.LIT) && state.getValue(CampfireBlock.LIT)) {
                 return true;
             }
         }

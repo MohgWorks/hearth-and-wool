@@ -8,10 +8,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
@@ -46,8 +46,13 @@ public final class Common {
         }
     }
 
+    /** Colors the dyeable layer (tint index 0) of the wool clothes; other layers stay as drawn. */
+    public static int woolColor(ItemStack stack, int tintIndex) {
+        return tintIndex == 0 ? 0xFF000000 | net.minecraft.world.item.component.DyedItemColor.getOrDefault(stack, ModItems.WOOL_COLOR) : -1;
+    }
+
     /** Hot cocoa and honey milk turn up in igloo and snowy village chests. */
-    public static Optional<LootPool> extraPool(ResourceKey<LootTable> table, HolderGetter.Provider registries) {
+    public static Optional<LootPool> extraPool(ResourceKey<LootTable> table, HolderLookup.Provider registries) {
         if (!table.equals(IGLOO) && !table.equals(SNOWY_HOUSE)) return Optional.empty();
         String json = """
                 {"rolls":1,"entries":[
@@ -57,10 +62,10 @@ public final class Common {
                    "modifier":{"type":"minecraft:set_count","count":{"type":"minecraft:uniform","min":1,"max":2}}},
                   {"type":"minecraft:empty","weight":3}]}""";
         return LootPool.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, registries), JsonParser.parseString(json))
-                .resultOrPartial(error -> HearthAndWool.LOGGER.error("[Hearth & Wool] Bad loot pool for {}: {}", table.identifier(), error));
+                .resultOrPartial(error -> HearthAndWool.LOGGER.error("[Hearth & Wool] Bad loot pool for {}: {}", table.location(), error));
     }
 
     private static ResourceKey<LootTable> chest(String path) {
-        return ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace(path));
+        return ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace(path));
     }
 }

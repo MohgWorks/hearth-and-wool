@@ -1,6 +1,5 @@
 package com.mohgworks.hearthandwool.effect;
 
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,7 +16,8 @@ public class WarmthEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(final ServerLevel level, final LivingEntity mob, final int amplification) {
+    public boolean applyEffectTick(final LivingEntity mob, final int amplification) {
+        if (mob.level().isClientSide()) return true;
         int frozen = mob.getTicksFrozen();
         if (frozen > 0) {
             mob.setTicksFrozen(Math.max(0, frozen - EXTRA_THAW_PER_TICK));

@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -24,20 +24,20 @@ public class MugItem extends Item {
     }
 
     @Override
-    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(final Level level, final Player player, final InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
         if (hit.getType() != HitResult.Type.BLOCK) {
-            return InteractionResult.PASS;
+            return InteractionResultHolder.pass(stack);
         }
         BlockPos pos = hit.getBlockPos();
         if (!level.mayInteract(player, pos) || !level.getFluidState(pos).is(FluidTags.WATER)) {
-            return InteractionResult.PASS;
+            return InteractionResultHolder.pass(stack);
         }
         level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL);
         level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
         player.awardStat(Stats.ITEM_USED.get(this));
-        return InteractionResult.SUCCESS.heldItemTransformedTo(
-                ItemUtils.createFilledResult(stack, player, new ItemStack(ModItems.MUG_OF_WATER)));
+        return InteractionResultHolder.sidedSuccess(
+                ItemUtils.createFilledResult(stack, player, new ItemStack(ModItems.MUG_OF_WATER)), level.isClientSide());
     }
 }

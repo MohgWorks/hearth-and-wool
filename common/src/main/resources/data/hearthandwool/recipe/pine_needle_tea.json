@@ -3,9 +3,15 @@
   "category": "misc",
   "group": "warm_drinks",
   "ingredients": [
-    "hearthandwool:mug_of_hot_water",
-    "minecraft:spruce_leaves",
-    "minecraft:spruce_leaves"
+    {
+      "item": "hearthandwool:mug_of_hot_water"
+    },
+    {
+      "item": "minecraft:spruce_leaves"
+    },
+    {
+      "item": "minecraft:spruce_leaves"
+    }
   ],
   "result": {
     "id": "hearthandwool:pine_needle_tea"

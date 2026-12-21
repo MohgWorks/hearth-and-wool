@@ -3,10 +3,18 @@
   "category": "misc",
   "group": "warm_drinks",
   "ingredients": [
-    "hearthandwool:mug_of_hot_water",
-    "minecraft:cocoa_beans",
-    "minecraft:sugar",
-    "minecraft:milk_bucket"
+    {
+      "item": "hearthandwool:mug_of_hot_water"
+    },
+    {
+      "item": "minecraft:cocoa_beans"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "minecraft:milk_bucket"
+    }
   ],
   "result": {
     "id": "hearthandwool:hot_cocoa"

@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_dye",
-  "dye": "#minecraft:dyes",
-  "group": "dyed_wool_clothing",
-  "result": {
-    "id": "hearthandwool:wool_scarf"
-  },
-  "target": "hearthandwool:wool_scarf"
-}

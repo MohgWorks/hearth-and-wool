@@ -3,9 +3,15 @@
   "category": "misc",
   "group": "fur_lining",
   "ingredients": [
-    "minecraft:rabbit_hide",
-    "minecraft:rabbit_hide",
-    "#minecraft:wool"
+    {
+      "item": "minecraft:rabbit_hide"
+    },
+    {
+      "item": "minecraft:rabbit_hide"
+    },
+    {
+      "tag": "minecraft:wool"
+    }
   ],
   "result": {
     "id": "hearthandwool:fur_lining"

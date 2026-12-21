@@ -2,21 +2,7 @@
   "parent": "minecraft:husbandry/root",
   "criteria": {
     "toasty": {
-      "trigger": "minecraft:consume_item",
-      "conditions": {
-        "item": {
-          "items": "#hearthandwool:warm_drinks"
-        },
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:effects": {
-              "minecraft:freezing": {}
-            }
-          }
-        }
-      }
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

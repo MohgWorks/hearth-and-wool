@@ -3,9 +3,15 @@
   "category": "misc",
   "group": "warm_drinks",
   "ingredients": [
-    "hearthandwool:mug_of_hot_water",
-    "minecraft:honey_bottle",
-    "minecraft:milk_bucket"
+    {
+      "item": "hearthandwool:mug_of_hot_water"
+    },
+    {
+      "item": "minecraft:honey_bottle"
+    },
+    {
+      "item": "minecraft:milk_bucket"
+    }
   ],
   "result": {
     "id": "hearthandwool:honey_milk"

@@ -2,7 +2,6 @@ package com.mohgworks.hearthandwool.mixin;
 
 import com.mohgworks.hearthandwool.item.ModComponents;
 import com.mohgworks.hearthandwool.item.ModItems;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +23,7 @@ public abstract class GrindstoneResultSlotMixin {
         boolean single = input.isEmpty() != additional.isEmpty();
         ItemStack item = input.isEmpty() ? additional : input;
         if (single && ModComponents.isFurLined(item)) {
-            player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.FUR_LINING), Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.FUR_LINING));
         }
     }
 }

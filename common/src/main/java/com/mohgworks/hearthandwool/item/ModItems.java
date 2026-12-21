@@ -7,29 +7,21 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import net.minecraft.core.HolderSet;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.component.Consumable;
-import net.minecraft.world.item.component.Consumables;
-import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
-import net.minecraft.world.item.consume_effects.RemoveStatusEffectsConsumeEffect;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.EquipmentAsset;
-import net.minecraft.world.item.equipment.EquipmentAssets;
-import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.crafting.Ingredient;
 
 public final class ModItems {
     public static final List<Item> ALL = new ArrayList<>();
@@ -39,15 +31,12 @@ public final class ModItems {
     public static final TagKey<Item> WARM_DRINKS = TagKey.create(Registries.ITEM, HearthAndWool.id("warm_drinks"));
     public static final TagKey<Item> COZY_CLOTHING = TagKey.create(Registries.ITEM, HearthAndWool.id("cozy_clothing"));
 
-    public static final ResourceKey<EquipmentAsset> WOOL_ASSET = asset("wool");
-    public static final ResourceKey<EquipmentAsset> FUR_ASSET = asset("fur");
-    public static final ResourceKey<EquipmentAsset> SCARF_ASSET = asset("wool_scarf");
+    /** Undyed wool clothes are a warm red. */
+    public static final int WOOL_COLOR = 0xDC4C48;
 
-    /** Total armor 5 (leather is 7): a cozy alternative to leather, not an upgrade. */
-    public static final ArmorMaterial WOOL = new ArmorMaterial(5, defense(1, 1, 2, 1), 15,
-            SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F, REPAIRS_WOOL_ARMOR, WOOL_ASSET);
-    public static final ArmorMaterial FUR = new ArmorMaterial(5, defense(1, 1, 2, 1), 15,
-            SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F, REPAIRS_FUR_ARMOR, FUR_ASSET);
+    public static Holder<ArmorMaterial> WOOL;
+    public static Holder<ArmorMaterial> FUR;
+    public static Holder<ArmorMaterial> SCARF;
 
     public static Item MUG;
     public static Item MUG_OF_WATER;
@@ -66,23 +55,36 @@ public final class ModItems {
     private ModItems() {}
 
     public static void register() {
+        // Total armor 5 (leather is 7): a cozy alternative to leather, not an upgrade.
+        WOOL = material("wool", defense(1, 1, 2, 1), REPAIRS_WOOL_ARMOR, List.of(
+                new ArmorMaterial.Layer(HearthAndWool.id("wool"), "", true),
+                new ArmorMaterial.Layer(HearthAndWool.id("wool"), "_overlay", false)));
+        FUR = material("fur", defense(1, 1, 2, 1), REPAIRS_FUR_ARMOR, List.of(new ArmorMaterial.Layer(HearthAndWool.id("fur"))));
+        SCARF = material("wool_scarf", defense(0, 0, 0, 0), REPAIRS_WOOL_ARMOR, List.of(
+                new ArmorMaterial.Layer(HearthAndWool.id("wool_scarf"), "", true)));
+
         MUG = register("mug", MugItem::new, new Item.Properties());
         MUG_OF_WATER = register("mug_of_water", Item::new, new Item.Properties().stacksTo(16));
 
-        MUG_OF_HOT_WATER = drink("mug_of_hot_water", null, warmth(30));
-        HOT_COCOA = drink("hot_cocoa", food(4, 0.5F), warmth(180));
-        SPICED_CIDER = drink("spiced_cider", food(3, 0.4F), warmth(120), new MobEffectInstance(MobEffects.REGENERATION, 5 * 20, 0));
-        PINE_NEEDLE_TEA = drink("pine_needle_tea", food(1, 0.2F), warmth(240));
+        MUG_OF_HOT_WATER = drink("mug_of_hot_water", null, false, warmth(30));
+        HOT_COCOA = drink("hot_cocoa", food(4, 0.5F), false, warmth(180));
+        SPICED_CIDER = drink("spiced_cider", food(3, 0.4F), false, warmth(120), new MobEffectInstance(MobEffects.REGENERATION, 5 * 20, 0));
+        PINE_NEEDLE_TEA = drink("pine_needle_tea", food(1, 0.2F), false, warmth(240));
         HONEY_MILK = drink("honey_milk", food(3, 0.5F), true, warmth(120));
 
-        KNIT_BEANIE = register("knit_beanie", Item::new, new Item.Properties().humanoidArmor(WOOL, ArmorType.HELMET));
-        WOOL_SWEATER = register("wool_sweater", Item::new, new Item.Properties().humanoidArmor(WOOL, ArmorType.CHESTPLATE));
-        WOOL_TROUSERS = register("wool_trousers", Item::new, new Item.Properties().humanoidArmor(WOOL, ArmorType.LEGGINGS));
-        FUR_BOOTS = register("fur_boots", Item::new, new Item.Properties().humanoidArmor(FUR, ArmorType.BOOTS));
-        WOOL_SCARF = register("wool_scarf", Item::new, new Item.Properties().stacksTo(1)
-                .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD)
-                        .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).setAsset(SCARF_ASSET).build()));
+        KNIT_BEANIE = armor("knit_beanie", WOOL, ArmorItem.Type.HELMET, true);
+        WOOL_SWEATER = armor("wool_sweater", WOOL, ArmorItem.Type.CHESTPLATE, true);
+        WOOL_TROUSERS = armor("wool_trousers", WOOL, ArmorItem.Type.LEGGINGS, true);
+        FUR_BOOTS = armor("fur_boots", FUR, ArmorItem.Type.BOOTS, false);
+        WOOL_SCARF = register("wool_scarf", p -> new ArmorItem(SCARF, ArmorItem.Type.HELMET, p), new Item.Properties().stacksTo(1)
+                .component(DataComponents.DYED_COLOR, new DyedItemColor(WOOL_COLOR, true)));
         FUR_LINING = register("fur_lining", Item::new, new Item.Properties());
+    }
+
+    private static Item armor(String name, Holder<ArmorMaterial> material, ArmorItem.Type type, boolean dyeable) {
+        Item.Properties properties = new Item.Properties().durability(type.getDurability(5));
+        if (dyeable) properties.component(DataComponents.DYED_COLOR, new DyedItemColor(WOOL_COLOR, true));
+        return register(name, p -> new ArmorItem(material, type, p), properties);
     }
 
     private static MobEffectInstance warmth(int seconds) {
@@ -93,43 +95,31 @@ public final class ModItems {
         return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).alwaysEdible().build();
     }
 
-    private static Item drink(String name, FoodProperties food, MobEffectInstance... effects) {
-        return drink(name, food, false, effects);
-    }
-
-    /** Every warm drink cures Freezing right away (and keeps your other effects, unlike milk). */
+    /** Every warm drink thaws you right away (and keeps your other effects, unlike milk). */
     private static Item drink(String name, FoodProperties food, boolean curesSlowness, MobEffectInstance... effects) {
-        Consumable.Builder consumable = Consumables.defaultDrink()
-                .onConsume(curesSlowness
-                        ? new RemoveStatusEffectsConsumeEffect(HolderSet.direct(MobEffects.FREEZING, MobEffects.SLOWNESS))
-                        : new RemoveStatusEffectsConsumeEffect(MobEffects.FREEZING))
-                .onConsume(new ApplyStatusEffectsConsumeEffect(List.of(effects)));
-        Item.Properties properties = new Item.Properties().stacksTo(16).usingConvertsTo(MUG);
-        if (food != null) {
-            properties.food(food, consumable.build());
-        } else {
-            properties.component(DataComponents.CONSUMABLE, consumable.build());
-        }
-        return register(name, Item::new, properties);
+        Item.Properties properties = new Item.Properties().stacksTo(16);
+        if (food != null) properties.food(food);
+        return register(name, p -> new DrinkItem(p, curesSlowness, List.of(effects)), properties);
     }
 
-    private static Map<ArmorType, Integer> defense(int boots, int legs, int chest, int helmet) {
-        Map<ArmorType, Integer> map = new EnumMap<>(ArmorType.class);
-        map.put(ArmorType.BOOTS, boots);
-        map.put(ArmorType.LEGGINGS, legs);
-        map.put(ArmorType.CHESTPLATE, chest);
-        map.put(ArmorType.HELMET, helmet);
-        map.put(ArmorType.BODY, chest);
+    private static Holder<ArmorMaterial> material(String name, Map<ArmorItem.Type, Integer> defense, TagKey<Item> repair,
+                                                  List<ArmorMaterial.Layer> layers) {
+        return Registry.registerForHolder(BuiltInRegistries.ARMOR_MATERIAL, HearthAndWool.id(name),
+                new ArmorMaterial(defense, 15, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(repair), layers, 0.0F, 0.0F));
+    }
+
+    private static Map<ArmorItem.Type, Integer> defense(int boots, int legs, int chest, int helmet) {
+        Map<ArmorItem.Type, Integer> map = new EnumMap<>(ArmorItem.Type.class);
+        map.put(ArmorItem.Type.BOOTS, boots);
+        map.put(ArmorItem.Type.LEGGINGS, legs);
+        map.put(ArmorItem.Type.CHESTPLATE, chest);
+        map.put(ArmorItem.Type.HELMET, helmet);
+        map.put(ArmorItem.Type.BODY, chest);
         return map;
     }
 
-    private static ResourceKey<EquipmentAsset> asset(String name) {
-        return ResourceKey.create(EquipmentAssets.ROOT_ID, HearthAndWool.id(name));
-    }
-
     private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
-        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, HearthAndWool.id(name));
-        Item item = Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
+        Item item = Registry.register(BuiltInRegistries.ITEM, HearthAndWool.id(name), factory.apply(properties));
         ALL.add(item);
         return item;
     }

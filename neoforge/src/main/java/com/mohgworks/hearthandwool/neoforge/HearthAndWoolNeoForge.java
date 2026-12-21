@@ -19,13 +19,13 @@ public class HearthAndWoolNeoForge {
     public HearthAndWoolNeoForge(IEventBus modBus) {
         // The shared code registers straight into the vanilla registries, which are open while RegisterEvent runs.
         modBus.addListener(EventPriority.HIGHEST, (RegisterEvent event) -> HearthAndWool.register());
-        TABS.register(Common.TAB_KEY.identifier().getPath(), () -> CreativeModeTab.builder()
+        TABS.register(Common.TAB_KEY.location().getPath(), () -> CreativeModeTab.builder()
                 .title(Common.TAB_TITLE)
                 .icon(Common::tabIcon)
                 .displayItems((parameters, output) -> Common.fillTab(output::accept))
                 .build());
         TABS.register(modBus);
         NeoForge.EVENT_BUS.addListener((LootTableLoadEvent event) ->
-                Common.extraPool(event.getKey(), event.getRegistries()).ifPresent(pool -> event.getTable().addPool(pool)));
+                Common.extraPool(net.minecraft.resources.ResourceKey.create(Registries.LOOT_TABLE, event.getName()), event.getRegistries()).ifPresent(pool -> event.getTable().addPool(pool)));
     }
 }

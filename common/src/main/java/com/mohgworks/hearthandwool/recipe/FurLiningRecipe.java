@@ -1,19 +1,17 @@
 package com.mohgworks.hearthandwool.recipe;
 
 import com.mohgworks.hearthandwool.item.ModComponents;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.mohgworks.hearthandwool.item.ModItems;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 
 /**
@@ -21,24 +19,19 @@ import net.minecraft.world.level.Level;
  * durability carry over because the result is a copy of the armor.
  */
 public class FurLiningRecipe extends CustomRecipe {
-    public static final MapCodec<FurLiningRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            i -> i.group(Ingredient.CODEC.fieldOf("lining").forGetter(r -> r.lining)).apply(i, FurLiningRecipe::new));
-    public static final StreamCodec<RegistryFriendlyByteBuf, FurLiningRecipe> STREAM_CODEC =
-            Ingredient.CONTENTS_STREAM_CODEC.map(FurLiningRecipe::new, r -> r.lining);
-    public static final RecipeSerializer<FurLiningRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
+    public static final RecipeSerializer<FurLiningRecipe> SERIALIZER = new SimpleCraftingRecipeSerializer<>(FurLiningRecipe::new);
 
-    private final Ingredient lining;
+    public FurLiningRecipe(final CraftingBookCategory category) {
+        super(category);
+    }
 
-    public FurLiningRecipe(final Ingredient lining) {
-        this.lining = lining;
+    private static boolean isLining(ItemStack stack) {
+        return stack.is(ModItems.FUR_LINING);
     }
 
     public static boolean canBeLined(ItemStack stack) {
         if (stack.isEmpty() || stack.getCount() != 1 || !stack.isDamageableItem() || ModComponents.isFurLined(stack)) return false;
-        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
-        if (equippable == null) return false;
-        EquipmentSlot slot = equippable.slot();
-        return slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
+        return stack.getItem() instanceof ArmorItem armor && armor.getEquipmentSlot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
     }
 
     @Override
@@ -49,7 +42,7 @@ public class FurLiningRecipe extends CustomRecipe {
         for (int slot = 0; slot < input.size(); slot++) {
             ItemStack stack = input.getItem(slot);
             if (stack.isEmpty()) continue;
-            if (!hasLining && this.lining.test(stack)) {
+            if (!hasLining && isLining(stack)) {
                 hasLining = true;
             } else if (!hasArmor && canBeLined(stack)) {
                 hasArmor = true;
@@ -61,16 +54,21 @@ public class FurLiningRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(final CraftingInput input) {
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
         for (int slot = 0; slot < input.size(); slot++) {
             ItemStack stack = input.getItem(slot);
-            if (!stack.isEmpty() && !this.lining.test(stack) && canBeLined(stack)) {
+            if (!stack.isEmpty() && !isLining(stack) && canBeLined(stack)) {
                 ItemStack result = stack.copyWithCount(1);
                 result.set(ModComponents.FUR_LINED, Unit.INSTANCE);
                 return result;
             }
         }
         return ItemStack.EMPTY;
+    }
+
+    @Override
+    public boolean canCraftInDimensions(final int width, final int height) {
+        return width * height >= 2;
     }
 
     @Override

@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "fur_lining",
   "ingredients": [
-    "minecraft:leather",
-    "#minecraft:wool"
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "tag": "minecraft:wool"
+    }
   ],
   "result": {
     "id": "hearthandwool:fur_lining"
