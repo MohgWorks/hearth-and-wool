@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "toasty": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "toasty"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "item": "hearthandwool:hot_cocoa"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.hearthandwool.toasty.title"
+    },
+    "description": {
+      "translate": "advancements.hearthandwool.toasty.description"
+    }
+  }
+}
